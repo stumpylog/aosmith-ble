@@ -121,9 +121,18 @@ def parse_init(rsp: bytes) -> tuple[int, bytes]:
     ``slot_status`` is 0x01 when the pairing slot is populated and the
     assetID is meaningful, 0x00 when the slot is empty and the field is
     zeroed.
+
+    Populated means the trailing status byte is 0x80 and the assetID field
+    is not all zeros. Byte ``[3]`` alone is not a reliable slot status: with
+    the pairing window open and the slot empty, a heater answers with byte
+    ``[3]`` echoing the requested slot index (``0x01`` for slot 1), a zeroed
+    assetID field and trailing status ``0x08``. Taking that ``0x01`` as
+    "populated" sends an HMAC over zeros, which the heater rejects.
     """
     _validate(rsp, 24)
-    return rsp[3], bytes(rsp[4 : 4 + ASSET_ID_LEN])
+    asset_id = bytes(rsp[4 : 4 + ASSET_ID_LEN])
+    populated = rsp[4 + ASSET_ID_LEN] == STATUS_OK and any(asset_id)
+    return (0x01 if populated else 0x00), asset_id
 
 
 def parse_challenge(rsp: bytes) -> bytes:

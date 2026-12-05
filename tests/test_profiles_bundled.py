@@ -3,6 +3,7 @@ from aosmith_ble.profiles import FieldName, FieldScope, Trust
 from aosmith_ble.profiles.bundled import (
     BUNDLED_PROFILES,
     HPTS50_MODEL_BYTES,
+    HPTS66_MODEL_BYTES,
     match_profile,
 )
 
@@ -105,3 +106,32 @@ def test_hpts50_field_map_is_reachable_by_field_name_members():
     profile = BUNDLED_PROFILES["hpts50-6.3"]
     assert profile.field_map[FieldName.SETPOINT].read is Trust.OK
     assert profile.field_map[FieldName.SERIAL].read is Trust.PARTIAL
+
+
+def test_hpts66_profile_matches_its_model_and_firmware_only():
+    profile = match_profile(HPTS66_MODEL_BYTES, (6, 0))
+    assert profile is not None
+    assert profile.id == "hpts66-6.0"
+    assert match_profile(HPTS66_MODEL_BYTES, (6, 3)) is None
+    assert match_profile(HPTS50_MODEL_BYTES, (6, 0)) is None
+
+
+def test_hpts66_profile_inherits_hpts50_addresses():
+    parent = BUNDLED_PROFILES["hpts50-6.3"]
+    child = BUNDLED_PROFILES["hpts66-6.0"]
+    assert set(child.field_map) == set(parent.field_map)
+    for name, spec in parent.field_map.items():
+        assert (child.field_map[name].block, child.field_map[name].param) == (
+            spec.block,
+            spec.param,
+        )
+
+
+def test_hpts66_profile_write_grades():
+    profile = BUNDLED_PROFILES["hpts66-6.0"]
+    assert profile.field_map["mode"].write is Trust.OK
+    # Inherited and never exercised on this firmware.
+    assert profile.field_map["setpoint"].write is Trust.UNVERIFIED
+    assert Mode.GUEST not in profile.writable_modes
+    assert profile.max_setpoint_f == 130
+    assert profile.allow_extended_max is False

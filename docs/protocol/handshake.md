@@ -143,7 +143,7 @@ The `0xF1` response needs the 18-character assetID (for example `02iQk000000EXAM
 
 - **Not on the rating plate** (**verified on hardware**). The plate carries the model (`HPTS-50 200`), a `<plate serial>` and the part number `100350404`. The assetID is a Salesforce-style cloud record ID.
 - **Not in any readable block** (**verified on hardware**). Blocks 0, 1, 2, 8, 11, 13, 26 and 27 were probed. The model and part of the serial are present (word-swapped, see [Blocks](blocks.md)), but the assetID is not.
-- **From the `0xF2` init response**, only while pairing slot 1 is populated (`status=0x01`). An empty slot returns zeros (**verified on hardware**).
+- **From the `0xF2` init response**, only while pairing slot 1 is populated (`status=0x01`). An empty slot returns zeros (**verified on hardware**). Treat the slot as populated only when the trailing status is `0x80` and the assetID field is not all zeros; byte `[3]` alone can read `0x01` for an empty slot (see [Empty slot on a heater never paired over Bluetooth](#empty-slot-on-a-heater-never-paired-over-bluetooth)).
 - **One Bluetooth button press repopulates the slot** (**verified on hardware**). The installation guide says one press activates the Bluetooth signal for 10 minutes and holding for 3 seconds turns it off (**from the handbook**), so do not hold the button.
 - **A press while the Bluetooth signal is already active does nothing** (**verified on hardware**). A slot that has gone empty reopens only after Bluetooth is turned off and back on.
 
@@ -152,6 +152,19 @@ Once captured, the assetID can be cached indefinitely. A cached value authentica
 ### Re-pairing
 
 When the official app finds no known ID in the slot, it sends `BD F3 05 01` (delete slot 1) followed by `BD F0 16 <assetID as 18 bytes>` to write its own PairKey. That path writes persistent state to the heater and can evict another client's entry. A client does not need it and should not use it.
+
+### Empty slot on a heater never paired over Bluetooth
+
+A heater set up only over Wi-Fi, for example with an official app build that has no Bluetooth mode, can have an empty slot 1 that a button press does not fill. These observations are from an HPTS-66 on firmware 6.0, all **verified on hardware**:
+
+- **Init reply with the pairing window open and the slot empty:** `DB 2F 18 01 <18 zero bytes> 08 7C`. Byte `[3]` echoes the requested slot index (`01`, and `02`/`03` for slots 2 and 3), the assetID field is zeroed, and the trailing status is `0x08`.
+- **Init reply with the window closed and the slot empty:** `DB 2F 18 00 <18 zero bytes> 02 28`. Trailing status `0x02`.
+- **Challenge responses are refused with `DB 1F 05 08 78`** (status `0x08`), whatever HMAC is sent, while the slot is empty.
+- **No reply at all without the pairing code.** Init requests sent without the step 1 write, or after a 9-digit code, time out. The last 6 digits of the advertised name are accepted.
+- **A `0xF0` PairKey write fills the slot, but only inside the pairing window.** `BD F0 16 <18 ASCII bytes> <CRC>` sent after a single button press is acknowledged with `DB 0F 06 01 80 90`. The same write outside the window is refused with `DB 0F 06 00 02 58` and the slot stays empty. No `0xF3` delete was sent first.
+- **After the write, the handshake works as documented.** Init returns the written 18 bytes with trailing status `0x80`, the `0xF1` HMAC over them is accepted, and the stored value survives reconnects without another button press.
+
+Whether the heater checks the written value against anything is **unverified**: the value used was an 18-character cloud record ID belonging to that heater, not an arbitrary string.
 
 ## Complete connection sequence
 

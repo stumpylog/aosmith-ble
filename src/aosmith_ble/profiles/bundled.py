@@ -100,7 +100,41 @@ _HPTS50_6_3 = Profile(
     ),
 )
 
-_REGISTRY = {"hpts50-6.3": _HPTS50_6_3}
+# Byte-pair swap of b"HPTS-66\x00", read from Block 0 params 16-19 of an
+# HPTS-66 on firmware 6.0.
+HPTS66_MODEL_BYTES = bytes.fromhex("50485354362d0036")
+
+# HPTS-66, firmware 6.0. A full read of every present block showed the same
+# field locations as hpts50-6.3: setpoint, mode, fault, serial, power,
+# energy and availability decoded at the inherited addresses and agreed
+# with the panel. MODE is redeclared at write=OK because HYBRID, HEAT_PUMP,
+# ELECTRIC and VACATION were each written and read back on this unit. The
+# setpoint write is inherited, so resolve_inherits demotes it to UNVERIFIED:
+# it was not exercised on this firmware.
+_HPTS66_6_0 = Profile(
+    id="hpts66-6.0",
+    match=Match(model=HPTS66_MODEL_BYTES, firmware=(6, 0)),
+    inherits="hpts50-6.3",
+    min_setpoint_f=95,
+    max_setpoint_f=130,
+    allow_extended_max=False,
+    writable_modes=(Mode.HYBRID, Mode.HEAT_PUMP, Mode.ELECTRIC, Mode.VACATION),
+    fields=(
+        (
+            FieldName.MODE,
+            FieldSpec(
+                block=11,
+                param=15,
+                words=1,
+                codec="mode_word",
+                read=Trust.OK,
+                write=Trust.OK,
+            ),
+        ),
+    ),
+)
+
+_REGISTRY = {"hpts50-6.3": _HPTS50_6_3, "hpts66-6.0": _HPTS66_6_0}
 
 BUNDLED_PROFILES: dict[str, Profile] = {
     profile_id: resolve_inherits(_REGISTRY, profile_id) for profile_id in _REGISTRY

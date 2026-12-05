@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `hpts66-6.0`, a profile for the HPTS-66 on firmware 6.0. It inherits the
+  `hpts50-6.3` field locations. Mode writes are graded `ok`; setpoint writes
+  are `unverified` and refused.
+
 - `WriteUnconfirmedError`, raised when a write is not acknowledged and a
   readback cannot show it took effect.
 
@@ -20,6 +24,14 @@ All notable changes to this project are documented here. The format follows
   `ProtocolError`.
 
 ### Fixed
+
+- An init reply with a zeroed assetID or a trailing status other than `0x80`
+  is now read as an empty pairing slot. Previously byte `[3]` alone decided,
+  and a heater with the pairing window open answers `0x01` there for an empty
+  slot. The session then failed with `ChallengeRejectedError` instead of
+  `NotPairedError`.
+- The `NotPairedError` message says a heater never paired over Bluetooth by
+  the official app keeps an empty slot that the button does not fill.
 
 - A reply that arrives after its request timed out, or one that answers
   nothing, is dropped instead of being taken as the answer to the next

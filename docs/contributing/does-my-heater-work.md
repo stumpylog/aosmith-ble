@@ -1,6 +1,6 @@
 # Does my heater work?
 
-`connect()` refuses any heater without a verified profile, because the library writes to a real appliance and the firmware is not trusted to validate input. The one bundled profile is `hpts50-6.3` ([tested devices](../tested-devices.md)).
+`connect()` refuses any heater without a verified profile, because the library writes to a real appliance and the firmware is not trusted to validate input. The bundled profiles are listed on [tested devices](../tested-devices.md).
 
 If your heater is refused, you can still help. `async_diagnose()` is a separate, explicit, read-only call that connects, probes and disconnects on its own, and produces a report you can paste into an issue.
 

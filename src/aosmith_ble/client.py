@@ -540,7 +540,9 @@ class AOSmithBLEClient:
         elif self._asset_id is None:
             raise NotPairedError(
                 "pairing slot is empty and no assetID was cached; press the "
-                "Bluetooth button on the control panel once, then retry"
+                "Bluetooth button on the control panel once, then retry. A "
+                "heater never paired over Bluetooth by the official app keeps "
+                "an empty slot that the button does not fill"
             )
 
         challenge = p.parse_challenge(

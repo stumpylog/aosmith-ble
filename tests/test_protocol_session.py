@@ -90,6 +90,20 @@ def test_parse_init_slot_empty():
     assert asset_id == bytes(18)
 
 
+def test_parse_init_slot_empty_with_window_open_is_not_populated():
+    # Byte [3] echoes the requested slot index (0x01) here; the zeroed
+    # assetID and trailing status 0x08 are what mark the slot empty.
+    status, asset_id = parse_init(_fixture("init_response_slot_empty_window_open"))
+    assert status == 0x00
+    assert asset_id == bytes(18)
+
+
+def test_parse_init_slot_empty_with_window_closed_is_not_populated():
+    status, asset_id = parse_init(_fixture("init_response_slot_empty_window_closed"))
+    assert status == 0x00
+    assert asset_id == bytes(18)
+
+
 def test_parse_challenge_returns_nonce_bytes():
     assert parse_challenge(_fixture("challenge_response_9312")) == bytes.fromhex("9312")
 

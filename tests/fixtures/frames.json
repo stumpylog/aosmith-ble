@@ -5,6 +5,10 @@
    "note": "0xF2 response, slot populated: status=0x01, assetID='02iQk000000EXAMPLE', status=0x80"},
   {"id": "init_response_slot_empty", "hex": "db2f18000000000000000000000000000000000000008072", "source": "constructed",
    "note": "0xF2 response, slot empty: status=0x00, assetID field zeroed, status=0x80"},
+  {"id": "init_response_slot_empty_window_open", "hex": "db2f1801000000000000000000000000000000000000087c", "source": "capture",
+   "note": "0xF2 response from an HPTS-66 (fw 6.0) with the pairing window open and slot 1 empty: byte [3] echoes the slot index, assetID zeroed, trailing status=0x08"},
+  {"id": "init_response_slot_empty_window_closed", "hex": "db2f18000000000000000000000000000000000000000228", "source": "capture",
+   "note": "0xF2 response from an HPTS-66 (fw 6.0) with the pairing window closed and slot 1 empty: assetID zeroed, trailing status=0x02"},
 
   {"id": "challenge_request", "hex": "bdf40412", "source": "capture",
    "note": "0xF4 challenge request"},

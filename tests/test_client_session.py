@@ -314,6 +314,17 @@ async def test_connect_raises_not_paired_when_slot_empty_and_no_cached_id():
         await client._establish_session()
 
 
+async def test_connect_raises_not_paired_when_window_open_but_slot_empty():
+    def responder(cmd: bytes) -> list[bytes]:
+        if cmd == p.init_request():
+            return [_fixture("init_response_slot_empty_window_open")]
+        return []
+
+    client, _fake = await _make_client(responder)
+    with pytest.raises(NotPairedError):
+        await client._establish_session()
+
+
 async def test_connect_raises_session_error_when_challenge_rejected():
     def responder(cmd: bytes) -> list[bytes]:
         if cmd == p.init_request():

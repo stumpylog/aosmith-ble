@@ -175,7 +175,7 @@ Observed on this unit while logging every 30 seconds through compressor and elem
 | 13-15 | Params 13 and 14 zero; param 15 read 1626 in HYBRID and 4875 in ELECTRIC and changed with the mode | The low word of `OADR_GRID_TOTAL_ENERGY_LEVEL`, possibly a total storage capacity for the current mode (**unverified**). |
 | 17-18 | Repeated params 8-9 | **Unverified.** |
 | 20-21 | `0xFFFF` | **Unverified.** |
-| 23 | 5 after morning showers, rising to 10 partway through the reheat; stayed 10 through a hot tap draw | Hot water availability (**partly verified on hardware**: seen rising, not yet seen falling). The names Low, Medium and High for 0, 5 and 10 are **from a third-party report**. See [Hot water availability](../hardware/hot-water-availability.md). |
+| 23 | 5 after morning showers, rising to 10 partway through the reheat; stayed 10 through a hot tap draw. On an HPTS-66, fell from 10 to 0 within 8 minutes of a bathtub fill, then rose to 5 and 10 over a 6.8-hour compressor reheat | Hot water availability (**partly verified on hardware**: seen falling with a draw and rising through the reheat). The names Low, Medium and High for 0, 5 and 10 are **from a third-party report**. See [Hot water availability](../hardware/hot-water-availability.md). |
 
 ### Block 28
 
